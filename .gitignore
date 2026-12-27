@@ -20,3 +20,6 @@ out/
 # Emulator dumps and caches
 *.nso
 __pycache__/
+
+# Fallen Tear plugin built from FallenTear/src/Raoah.cs
+!FallenTear/dist/BepInEx/plugins/Raoah.dll

@@ -52,6 +52,7 @@ Adding or changing a fix (people or AI agents): follow [AGENTS.md](AGENTS.md).
 | [Super Mario Galaxy 2](SuperMarioGalaxy2/) | Dolphin preset (per-game INI + `[OnFrame]` patches, SB4E01): **full-screen Vert+ / Hor+ 3D with a correctly shaped UI**, tested Adreno 840 settings, Classic Controller support (spin on a button, full touch overlay), gamepad + touch/tilt pointer profiles | 2480×2248 (OPPO Find N6 inner screen, ~1.1:1) |
 | [Naruto Shippuden: Clash of Ninja Revolution III](NarutoShippudenCoNR3/) | Dolphin preset (per-game INI + `[OnFrame]` patch, RNEEDA): **correctly shaped HUD and menus** on any screen shape (Widescreen Hack does the 3D) | 2480×2248 (OPPO Find N6 inner screen, ~1.1:1) |
 | [Infinity Blade II & III](InfinityBlade/) | Android port build (patch to the open-source [ib-2-3-android](https://github.com/jelqedagain/ib-2-3-android) iOS runtime + same-size UnrealScript patches, served at runtime): **full-screen 3D on foldables and tablets**, IB2 HUD at the real screen edges | 2480×2248 (OPPO Find N6 inner screen, ~1.1:1) |
+| [Fallen Tear: The Ascension](FallenTear/) | BepInEx IL2CPP plugin for **full-width gameplay and a fog-aware minimap** below the centered item counters | 5120x1440 (32:9) |
 
 ### Bastion - what's fixed (all at 32:9 / 5120×1440)
 
@@ -146,3 +147,11 @@ Drop-in per-game settings file, no game files modified. **USA (RNEEDA) only**; H
 - **No game files modified** - patched copies of the game's script package are made from your own `.ipa` at launch, by pattern; if a pattern isn't found, that game keeps its stock layout.
 
 APKs on [Releases](https://github.com/kirankunigiri/ultrawide-game-patches/releases/tag/infinityblade-v1.0) (built by `src/build.sh` from the port at a pinned commit plus one patch). They are signed with our key, so the official app has to be uninstalled first - back up saves in the app. You still need your own `.ipa`. Only 2480x2248 has been tested in-game, with the Community Patch `.ipa`s; pre-rendered videos and IB2's in-engine cutscenes stay 16:9. See [InfinityBlade/dist/INSTALL.md](InfinityBlade/dist/INSTALL.md) and [InfinityBlade/notes.md](InfinityBlade/notes.md) (the three limits, the bytecode patches, and why patched UnrealScript must keep its in-memory size).
+
+### Fallen Tear: The Ascension - what's fixed (tested at 5120x1440 / 32:9)
+
+- **Wider gameplay** keeps the same vertical view and shows more scenery on both sides.
+- **Centered HUD** keeps the item counters and the new player-centered minimap inside the original 16:9 region. The minimap follows exploration fog and hides at shrines and in menus.
+- **Pause and stats screens** keep their native layout with dimmed side areas.
+
+[Download v1.0](https://github.com/kirankunigiri/ultrawide-game-patches/releases/download/fallentear-v1.0/FallenTear-v1.0.zip) for Windows x64. Both features start enabled. See [installation and controls](FallenTear/dist/INSTALL.md) and [technical notes](FallenTear/notes.md).
