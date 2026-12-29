@@ -16,13 +16,23 @@ The HUD already uses a centered canvas. Rescaling it would move the counters and
 
 ConnectedAreaMap holds a dictionary of SpriteMapScale objects even when the map screen is closed. The map menu can report Misc during play, so use the level loader's CurrentGameArea. GetMapPosition converts the active form's world coordinates into sprite space. Draw the current area's sprites clipped around that point, flip the vertical coordinate for IMGUI, and center a diamond on the player.
 
-The red channel of the matching FogOfWar2D texture measures exploration. Invert it for a dark overlay, refreshing each second and when sections change. Skip the minimap without a readable mask. The plugin never calls reveal, save or teleport methods. The currency container's actual visibility worked more reliably than IsHUDVisible. Hide the overlay during shrine interaction, pause and the detailed map.
+Every 120 ms the plugin asks FogOfWar2D to flush pending texture updates. When the texture or its revision changes, it inverts the red channel into the overlay alpha. The minimap hides without a readable mask or visible currency HUD, during shrine interaction and in menus.
+
+The plugin checks unlock flags for checkpoints and camps, tower visibility and the current save's in-memory screenshot records. It refreshes nearby markers about twice a second and updates quest and bond icons once a second. Labels and off-screen arrows stay on the full map.
+
+## Travel and sprint
+
+The shrine price display and actual debit are separate. Harmony overrides GetTeleporterKorrCost and suppresses positive UseShard calls while paused within two frames of a selected map checkpoint. Recheck both the price and balance after game updates.
+
+Travel.cs maps the cursor back through the selected region's bounds, searches terrain for a clear landing and uses MovePosition. When terrain needs loading, it temporarily changes the stream target and cancels after six seconds without a landing. Hovering a pin cancels the hold and requires release before another attempt.
+
+Sprint.cs gives a fresh dash press priority before applying grounded DashSprint. It tracks held input through jumps and leaves stamina and dash initiation to the game.
 
 ## Configuration and coverage
 
 Select a resolution in game, for example 5120x1440 or 3440x1440. Only the former was tested. F7 and F8 toggle the camera and minimap, both on at launch. F9 cycles 1x, 1.6x and 0.65x. The optional launch flag `--raoah-debug` enables one plugin warning per session. BepInEx maintains its own logs independently.
 
-Checked gameplay at the Willow Alps checkpoint, D-pad Up shrine interaction, Hira stats and Options. The release zip was separately launched to the main menu on a clean copy. Other areas, cutscenes, packed or rotated map sprites and 21:9 remain unverified. Additional scenery can end abruptly outside the authored frame. The overlay shows the local map and player only.
+Checked gameplay at the Willow Alps checkpoint, D-pad Up shrine interaction, Hira stats and Options. The release zip was separately launched to the main menu on a clean copy. Other areas, cutscenes, packed or rotated map sprites and 21:9 remain unverified. Additional scenery can end abruptly outside the authored frame. At Paupao Falls, tested local travel, shard balance, pin selection and sprinting with and without stamina. Cross-region travel remains unverified. Checked markers at the Temple of Oras and successive reveals on an isolated fog grid.
 
 ## Rebuild and investigate updates
 

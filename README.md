@@ -151,7 +151,9 @@ APKs on [Releases](https://github.com/kirankunigiri/ultrawide-game-patches/relea
 ### Fallen Tear: The Ascension - what's fixed (tested at 5120x1440 / 32:9)
 
 - **Wider gameplay** keeps the same vertical view and shows more scenery on both sides.
-- **Centered HUD** keeps the item counters and the new player-centered minimap inside the original 16:9 region. The minimap follows exploration fog and hides at shrines and in menus.
+- **Centered HUD** keeps the item counters and the new player-centered minimap inside the original 16:9 region. The minimap updates exploration fog and nearby markers during play and hides at shrines and in menus.
+- **Free travel** covers shrine teleports and custom destinations on the connected map. Cross-region travel is experimental.
+- **Hold to sprint** resumes running on landing, even at zero stamina. A fresh press still dashes when available.
 - **Pause and stats screens** keep their native layout with dimmed side areas.
 
-[Download v1.0](https://github.com/kirankunigiri/ultrawide-game-patches/releases/download/fallentear-v1.0/FallenTear-v1.0.zip) for Windows x64. Both features start enabled. See [installation and controls](FallenTear/dist/INSTALL.md) and [technical notes](FallenTear/notes.md).
+[Download v1.3](https://github.com/kirankunigiri/ultrawide-game-patches/releases/download/fallentear-v1.3/FallenTear-v1.3.zip) for Windows x64. All features start enabled. See [installation and controls](FallenTear/dist/INSTALL.md) and [technical notes](FallenTear/notes.md).

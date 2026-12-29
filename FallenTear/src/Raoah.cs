@@ -6,7 +6,7 @@ using Object = UnityEngine.Object;
 using BepInEx;
 using BepInEx.Unity.IL2CPP;
 using UnityEngine.InputSystem;
-[BepInPlugin("local.raoah.wide", "Raoah Wide & Map", "1.0.0")]
+[BepInPlugin("local.raoah.wide", "Raoah Wide & Map", "1.3.0")]
 public class Mod : BasePlugin
 {
     internal static bool DebugLogging;
@@ -14,9 +14,27 @@ public class Mod : BasePlugin
     {
         DebugLogging = Array.Exists(Environment.GetCommandLineArgs(), arg => arg == "--raoah-debug");
         AddComponent<Overlay>();
+        var cost = typeof(ConnectedAreaMap).GetMethod(nameof(ConnectedAreaMap.GetTeleporterKorrCost));
+        var harmony = new HarmonyLib.Harmony("local.raoah.travel");
+        harmony.Patch(cost, new HarmonyLib.HarmonyMethod(typeof(Mod), nameof(Free)));
+        harmony.Patch(typeof(Main.Gameplay.Korr.Player.KorrShardManager).GetMethod("UseShard"), new HarmonyLib.HarmonyMethod(typeof(Mod), nameof(Charge)));
+    }
+    public static ConnectedAreaMap Active;
+    // The game closes the map one frame before charging for the selected shrine.
+    public static int SelectedFrame = -100;
+    public static bool Charge(int __0)
+    {
+        var a = Active;
+        bool travel = a && __0 > 0 && Time.frameCount - SelectedFrame <= 2 && a.selectedCheckpoint && Time.timeScale == 0;
+        return !travel;
+    }
+    public static bool Free(ref int __result)
+    {
+        __result = 0;
+        return false;
     }
 }
-public class Overlay : MonoBehaviour
+public partial class Overlay : MonoBehaviour
 {
     public Overlay(IntPtr p) : base(p) { }
     Main.View.UI.ShrineControllerUI shrine; Main.View.UI.HUDScreen hud; ConnectedAreaMap map;
@@ -60,7 +78,12 @@ public class Overlay : MonoBehaviour
                     if (Math.Abs(r.height - 1) < .01f && Math.Abs(r.width * asp - 16f / 9) < .04f) c.rect = new Rect(0, 0, 1, 1);
                     if (c.rect.width > .99f && Math.Abs(c.aspect - asp) > .01f) c.aspect = asp;
                 }
+            Mod.Active = map;
+            try { ResumeSprint(); } catch (Exception ex) { Warn(ex); }
+            if (map && map.isActiveAndEnabled && map.selectedCheckpoint) Mod.SelectedFrame = Time.frameCount;
+            if (map && map.isActiveAndEnabled) refreshMap = true;
             ready = false;
+            try { Travel(); } catch (Exception ex) { AbortTravel("Travel unavailable"); Warn(ex); }
             if (!visible || !hud || !hud.isActiveAndEnabled || !hud.currencyContainer || !hud.currencyContainer.gameObject.activeInHierarchy || (shrine && shrine.mainTransform && shrine.mainTransform.gameObject.activeInHierarchy) || Time.timeScale == 0 || !map || map.levelLoader == null || map.isActiveAndEnabled || map.mapSections == null || map.playerReference == null || map.minimapDataManager == null) return;
             var player = map.playerReference.CurrentFormEntity;
             if (!player || !player.gameObject.activeInHierarchy) return;
@@ -69,30 +92,7 @@ public class Overlay : MonoBehaviour
             section = map.mapSections[area];
             pos = section.GetMapPosition(player.transform.position);
             ready = true;
-            if (Time.unscaledTime >= nextFog || lastSection != section.Pointer)
-            {
-                nextFog = Time.unscaledTime + 1;
-                lastSection = section.Pointer;
-                hasFog = false;
-                if (map.fogOfWar?.fogAreas != null) foreach (var f in map.fogOfWar.fogAreas)
-                    {
-                        if (f.AreaType != area || !f.Texture || !f.Texture.isReadable) continue;
-                        var tex = f.Texture;
-                        if (!mask || mask.width != tex.width || mask.height != tex.height)
-                        {
-                            if (mask) Object.Destroy(mask);
-                            mask = new Texture2D(tex.width, tex.height, TextureFormat.RGBA32, false);
-                        }
-                        var colors = tex.GetPixels32();
-                        for (int j = 0;
-                   j < colors.Length;
-                   j++) colors[j] = new Color32(8, 16, 26, (byte)(255 - colors[j].r));
-                        mask.SetPixels32(colors);
-                        mask.Apply(false, false);
-                        hasFog = true;
-                        break;
-                    }
-            }
+            SyncMap(area);
         }
         catch (Exception e) { Warn(e); }
     }
@@ -130,6 +130,7 @@ public class Overlay : MonoBehaviour
                 GUI.color = original;
             }
         }
+        try { TravelUI(); } catch (Exception ex) { Warn(ex); }
         if (!ready || !hasFog) return;
         var old = GUI.color;
         try
@@ -153,13 +154,15 @@ public class Overlay : MonoBehaviour
                     GUI.DrawTexture(dest, t);
                     if (hasFog && mask) GUI.DrawTexture(dest, mask);
                 }
+                try { DrawMarkers(w, h, u, scale); } catch (Exception ex) { Warn(ex); }
+                float dot = overMarker ? u*.56f : u;
                 var matrix = GUI.matrix;
                 try
                 {
                     GUIUtility.RotateAroundPivot(45, new Vector2(w / 2, h / 2));
-                    Box(w / 2 - 7 * u, h / 2 - 7 * u, 14 * u, 14 * u, new Color(.03f, .08f, .14f));
-                    Box(w / 2 - 5 * u, h / 2 - 5 * u, 10 * u, 10 * u, new Color(1, .84f, .4f));
-                    Box(w / 2 - 3 * u, h / 2 - 3 * u, 6 * u, 6 * u, Color.white);
+                    Box(w / 2 - 7 * dot, h / 2 - 7 * dot, 14 * dot, 14 * dot, new Color(.03f, .08f, .14f));
+                    Box(w / 2 - 5 * dot, h / 2 - 5 * dot, 10 * dot, 10 * dot, new Color(1, .84f, .4f));
+                    Box(w / 2 - 3 * dot, h / 2 - 3 * dot, 6 * dot, 6 * dot, Color.white);
                 }
                 finally { GUI.matrix = matrix; }
             }

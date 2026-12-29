@@ -3,19 +3,26 @@
 ## Quick install
 
 1. Close the game. Back up your saves and any existing mods. If you already have a loader or winhttp.dll, use the manual instructions below.
-2. Extract [FallenTear-v1.0.zip](https://github.com/kirankunigiri/ultrawide-game-patches/releases/download/fallentear-v1.0/FallenTear-v1.0.zip) beside FallenTear.exe. The new winhttp.dll should be next to the executable.
+2. Extract [FallenTear-v1.3.zip](https://github.com/kirankunigiri/ultrawide-game-patches/releases/download/fallentear-v1.3/FallenTear-v1.3.zip) beside FallenTear.exe. The new winhttp.dll should be next to the executable.
 3. Start the game. Allow extra time and internet access on first launch while BepInEx retrieves Unity libraries and generates interop assemblies.
 
 Tested on Windows x64, game 1.0.4, Unity 2022.3.5f1, BepInEx Unity IL2CPP x64 build 794. Only 5120x1440 was tested in game.
 
 ## Configuration
 
-Choose the monitor resolution in the game's video settings. The plugin reads the actual window size, including 5120x1440 (32:9) or 3440x1440 (21:9 class, untested). Both features start enabled every launch.
+Choose the monitor resolution in the game's video settings. The plugin reads the actual window size, including 5120x1440 (32:9) or 3440x1440 (21:9 class, untested). All features start enabled every launch.
 
 - F7 toggles between full width and centered 16:9.
 - F8 shows or hides the minimap below the item counters.
 - F9 cycles normal, close and wide minimap zoom.
 - Add `--raoah-debug` to the launch arguments for the first plugin error per session. Off by default.
+
+## Travel and sprint
+
+- Use the normal shrine teleport action for free travel. For a custom destination, center the connected area map on a point and hold Xbox Y, PlayStation Triangle or keyboard T for about one second. Moving the cursor resets the hold.
+- On a pin, the game keeps its normal controls, including hold to delete. Release the button and move away before starting a teleport.
+- Custom travel searches for nearby clear ground. If no platform is found, try another point. Cross-region travel is experimental and can bypass story triggers. Keep a save backup.
+- Tap Dash for the normal dash. Keep holding it to sprint while moving, including after landing or when stamina runs out. Dash costs and cooldowns still apply.
 
 ## Uninstall
 

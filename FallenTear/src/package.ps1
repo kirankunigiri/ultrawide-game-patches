@@ -17,7 +17,7 @@ Copy-Item "$PSScriptRoot/../dist/BepInEx/plugins/Raoah.dll" "$stage/BepInEx/plug
 Copy-Item $license "$stage/BepInEx/licenses/BepInEx-LICENSE.txt"
 Copy-Item $source "$stage/BepInEx/licenses/BepInEx-54792c7-source.zip"
 Set-Content "$stage/BepInEx/config/BepInEx.cfg" "[Logging.Console]`nEnabled = false" -Encoding ascii
-$zip=Join-Path $out 'FallenTear-v1.0.zip'
+$zip=Join-Path $out 'FallenTear-v1.3.zip'
 $stream=[IO.File]::Create($zip)
 try {
     $archive=[IO.Compression.ZipArchive]::new($stream,[IO.Compression.ZipArchiveMode]::Create)
